@@ -3,8 +3,10 @@
 // solid gridlines, sparing direct labels) follow the dataviz skill.
 //
 // One axis, x always running Day 1 -> maxDay (passed in by the caller —
-// see js/metrics.js's adaptiveTotalDays, which ages it from 30 up to 90
-// in 15-day steps as the challenge runs on, then holds there). Points are
+// see js/metrics.js: Digit Span and PVT stay framed at Day 90, while
+// Minutes of Focus ages from 30 upward in 15-day steps with no ceiling,
+// the chart compacting as it goes: fewer day labels, smaller dots,
+// shorter protocol labels). Points are
 // given for every day in that range with value: null where a day hasn't
 // been reached or was missed — the line and area skip those days
 // entirely, drawing a straight run from the last known point to the next
@@ -19,6 +21,11 @@ const PAD_T = 16;
 const PAD_B = 24;
 // x-axis starts at Day 1 — the challenge's first real day (there's no Day 0).
 const FIRST_DAY = 1;
+// Day-label spacing for the x-axis: the smallest step that keeps the axis
+// to at most MAX_X_TICKS labels (plus Day 1 and the last day), so a long
+// chart compacts instead of piling labels on top of each other.
+const X_TICK_STEPS = [15, 30, 60, 90, 180, 365, 730];
+const MAX_X_TICKS = 7;
 
 function el(tag, attrs = {}) {
   const e = document.createElementNS(SVG_NS, tag);
@@ -89,12 +96,19 @@ export function renderMetricChart(svg, points, { colorVar, unit, maxDay = 30, ze
     svg.appendChild(label);
   });
 
-  // x-axis: Day 1, then every 15 days up through maxDay — maxDay itself
-  // grows (30 -> 45 -> ... -> 90) as the challenge runs on, so this just naturally
-  // picks up more ticks rather than needing its own separate stepping logic.
+  // x-axis: Day 1, then every `step` days, then maxDay. The step widens
+  // (15 -> 30 -> 60 -> ...) as maxDay grows, so the labels stay readable;
+  // a multiple sitting too close to maxDay is dropped so they don't overlap.
+  const step = X_TICK_STEPS.find((s) => Math.floor(maxDay / s) <= MAX_X_TICKS) || X_TICK_STEPS[X_TICK_STEPS.length - 1];
   const xTicks = [FIRST_DAY];
-  for (let d = 15; d < maxDay; d += 15) xTicks.push(d);
+  for (let d = step; d < maxDay; d += step) {
+    if (maxDay - d >= step * 0.5) xTicks.push(d);
+  }
   xTicks.push(maxDay);
+
+  // Dots shrink as more days share the same width.
+  const dotR = maxDay <= 120 ? 4 : maxDay <= 240 ? 3 : 2;
+  const dotStroke = maxDay <= 120 ? 2 : maxDay <= 240 ? 1.5 : 1;
   xTicks.forEach((d) => {
     const x = xFor(d);
     const label = el('text', {
@@ -122,6 +136,10 @@ export function renderMetricChart(svg, points, { colorVar, unit, maxDay = 30, ze
     { day: 30, label: 'Protocol V2' },
     { day: 60, label: 'Protocol V3' },
   ];
+  // Once the dividers sit too close for "Protocol V2" to fit between them,
+  // shorten the labels to "V1", "V2", "V3".
+  const dividerGap = ((30 - FIRST_DAY) / (maxDay - FIRST_DAY)) * chartW;
+  const shortLabels = dividerGap < 60;
   dividers
     .filter((d) => d.day <= maxDay)
     .forEach((d) => {
@@ -144,7 +162,7 @@ export function renderMetricChart(svg, points, { colorVar, unit, maxDay = 30, ze
         class: 'chart-divider-label',
       });
       dividerLabel.setAttribute('fill', textMuted);
-      dividerLabel.textContent = d.label;
+      dividerLabel.textContent = shortLabels ? d.label.replace('Protocol ', '') : d.label;
       svg.appendChild(dividerLabel);
     });
 
@@ -173,7 +191,7 @@ export function renderMetricChart(svg, points, { colorVar, unit, maxDay = 30, ze
     const x = xFor(p.day);
     const y = yFor(p.value);
 
-    const dot = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 4, 'stroke-width': 2 });
+    const dot = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: dotR, 'stroke-width': dotStroke });
     dot.setAttribute('fill', seriesColor);
     dot.setAttribute('stroke', surface);
     svg.appendChild(dot);
@@ -198,7 +216,7 @@ export function renderMetricChart(svg, points, { colorVar, unit, maxDay = 30, ze
   // the tooltip says "No data" rather than showing a made-up number.
   const crosshair = el('line', { x1: 0, x2: 0, y1: PAD_T, y2: baselineY, stroke: gridColor, 'stroke-width': 1, opacity: 0 });
   svg.appendChild(crosshair);
-  const hoverDot = el('circle', { r: 5, 'stroke-width': 2, opacity: 0 });
+  const hoverDot = el('circle', { r: dotR + 1, 'stroke-width': dotStroke, opacity: 0 });
   hoverDot.setAttribute('stroke', surface);
   svg.appendChild(hoverDot);
 

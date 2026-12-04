@@ -1,6 +1,6 @@
 {
   "startDate": "2026-09-01",
-  "lastUpdated": "2026-11-27",
+  "lastUpdated": "2026-12-02",
   "entries": [
     {
       "day": 1,
@@ -623,6 +623,39 @@
       "digitSpan": 11,
       "pvtRt": 212,
       "focusMinutes": 240
+    },
+    {
+      "day": 89,
+      "date": "2026-11-28",
+      "digitSpan": 11.3,
+      "pvtRt": 218,
+      "focusMinutes": 215
+    },
+    {
+      "day": 90,
+      "date": "2026-11-29",
+      "digitSpan": 10.6,
+      "pvtRt": 213,
+      "focusMinutes": 300,
+      "notes": {
+        "digitSpan": "Stopped measuring after Day 90",
+        "pvtRt": "Stopped measuring after Day 90"
+      }
+    },
+    {
+      "day": 91,
+      "date": "2026-11-30",
+      "focusMinutes": 110
+    },
+    {
+      "day": 92,
+      "date": "2026-12-01",
+      "focusMinutes": 180
+    },
+    {
+      "day": 93,
+      "date": "2026-12-02",
+      "focusMinutes": 225
     }
   ]
 }

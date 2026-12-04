@@ -607,6 +607,13 @@ details[open] > .version-summary::before {
   color: var(--text-muted);
 }
 
+.metric-card-status {
+  margin: 0 0 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
 .metric-block + .metric-block {
   margin-top: 22px;
   padding-top: 20px;

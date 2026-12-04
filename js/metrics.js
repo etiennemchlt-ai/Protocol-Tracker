@@ -1,4 +1,4 @@
-// 30-day focus metrics. Reads data/metrics.json (same pattern as
+// Focus metrics. Reads data/metrics.json (same pattern as
 // protocol.json: one file, edit it and push to add a day) and renders the
 // three metric cards. To change what's tracked, edit CARDS below — the
 // rendering is generic per block.
@@ -7,12 +7,11 @@ import { renderMetricChart } from './chart.js';
 
 const DATA_URL = 'data/metrics.json';
 
-// The chart/day-count used to be fixed at 30 — now it ages up in 15-day
-// steps (30 -> 45 -> 60 -> 75 -> 90) as the challenge actually runs past each
-// threshold, and stops growing once it hits CEILING_DAYS, per request.
+// The chart/day-count ages up in 15-day steps (30 -> 45 -> 60 -> 75 -> 90
+// -> 105 -> ...) as the days actually run past each threshold, with no
+// ceiling: it kept going past the original 90 days, per request.
 // Starting the floor at 30 (not 15) keeps an early, mostly-empty chart
 // from looking tiny on day 1 — same visual starting point as before.
-const CEILING_DAYS = 90;
 const STEP_DAYS = 15;
 const MIN_TOTAL_DAYS = 30;
 
@@ -27,12 +26,20 @@ const CARDS = [
     title: 'Digit Span',
     link: 'https://humanbenchmark.now/tests/digit-span',
     subtitle: 'Average over 3 trials',
+    status: 'Stopped after Day 90',
+    // No longer measured: this chart's x-axis stays framed at Day 1..endDay
+    // instead of growing with the day counter like Minutes of Focus does.
+    endDay: 90,
     blocks: [{ key: 'digitSpan', label: 'Digit Span', unit: '', direction: 'up-is-good', colorVar: '--series-1' }],
   },
   {
     title: 'PVT',
     link: 'https://pvt.gonzaga.edu/',
     subtitle: 'Average over three 3-minute trials',
+    status: 'Stopped after Day 90',
+    // No longer measured: this chart's x-axis stays framed at Day 1..endDay
+    // instead of growing with the day counter like Minutes of Focus does.
+    endDay: 90,
     blocks: [{ key: 'pvtRt', label: 'Reaction Time', unit: 'ms', direction: 'down-is-good', colorVar: '--series-2' }],
   },
   {
@@ -56,15 +63,14 @@ function fmtDate(iso) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// N itself grows in 15-day steps as the challenge runs on (30 -> ... -> 90),
-// never past CEILING_DAYS — see the constants above.
+// N itself grows in 15-day steps as the days run on (30 -> 45 -> ... -> 90
+// -> 105 -> ...), with no ceiling — see the constants above.
 function adaptiveTotalDays(rawDay) {
-  return Math.min(CEILING_DAYS, Math.max(MIN_TOTAL_DAYS, Math.ceil(rawDay / STEP_DAYS) * STEP_DAYS));
+  return Math.max(MIN_TOTAL_DAYS, Math.ceil(rawDay / STEP_DAYS) * STEP_DAYS);
 }
 
 // Day X of N, from today vs. the start date (Day 1). Before the start date
-// it's Day 0; once N hits CEILING_DAYS, day stays capped
-// there too. Returns `total` alongside the label text so the chart's x-axis
+// it's Day 0. Returns `total` alongside the label text so the chart's x-axis
 // (see renderMetricChart's maxDay) can stay in lockstep with this same N,
 // rather than each metric card picking its own independently.
 function computeDayInfo(startDate) {
@@ -75,20 +81,19 @@ function computeDayInfo(startDate) {
   const diffDays = Math.floor((today - start) / 86400000);
   const rawDay = diffDays + 1;
   const total = adaptiveTotalDays(rawDay);
-  const day = Math.max(0, Math.min(rawDay, total));
+  const day = Math.max(0, rawDay);
   return { text: `Day ${day} of ${total}`, total };
 }
 
-// Full Day 1..CEILING_DAYS series for one metric key, filling in null for
-// any day with no entry (not reached yet, or the field was missed that
-// day) — always built out to the hard ceiling regardless of the current
-// adaptive total, since that's cheap and means the chart never has to
-// re-fetch as the total grows; renderMetricChart's maxDay decides how much
-// of this is actually shown.
-function seriesFor(entries, key) {
+// Full Day 1..totalDays series for one metric key (or further, if an entry
+// is ever dated past it), filling in null for any day with no entry (not
+// reached yet, or the field was missed or no longer measured that day);
+// renderMetricChart's maxDay decides how much of this is actually shown.
+function seriesFor(entries, key, totalDays) {
   const byDay = new Map(entries.map((e) => [e.day, e]));
+  const lastDay = Math.max(totalDays, ...entries.map((e) => e.day));
   const points = [];
-  for (let day = 1; day <= CEILING_DAYS; day++) {
+  for (let day = 1; day <= lastDay; day++) {
     const entry = byDay.get(day);
     points.push({
       day,
@@ -170,6 +175,14 @@ function renderCard(card, entries, totalDays) {
   }
   section.appendChild(title);
 
+  // A metric that is no longer measured says so right under its title.
+  if (card.status) {
+    const status = document.createElement('div');
+    status.className = 'metric-card-status';
+    status.textContent = card.status;
+    section.appendChild(status);
+  }
+
   if (card.subtitle) {
     const subtitle = document.createElement('div');
     subtitle.className = 'metric-card-subtitle';
@@ -178,8 +191,9 @@ function renderCard(card, entries, totalDays) {
   }
 
   const showLabel = card.blocks.length > 1;
+  const cardDays = card.endDay || totalDays;
   card.blocks.forEach((block) => {
-    section.appendChild(renderBlock(block, seriesFor(entries, block.key), { showLabel, totalDays }));
+    section.appendChild(renderBlock(block, seriesFor(entries, block.key, cardDays), { showLabel, totalDays: cardDays }));
   });
 
   return section;
