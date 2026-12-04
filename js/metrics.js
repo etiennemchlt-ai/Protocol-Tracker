@@ -7,13 +7,10 @@ import { renderMetricChart } from './chart.js';
 
 const DATA_URL = 'data/metrics.json';
 
-// The chart/day-count ages up in 15-day steps (30 -> 45 -> 60 -> 75 -> 90
-// -> 105 -> ...) as the days actually run past each threshold, with no
-// ceiling: it kept going past the original 90 days, per request.
-// Starting the floor at 30 (not 15) keeps an early, mostly-empty chart
-// from looking tiny on day 1 — same visual starting point as before.
-const STEP_DAYS = 15;
-const MIN_TOTAL_DAYS = 30;
+// The protocol now ends on Day 120: the day counter reads "Day X of 120"
+// and the Minutes of Focus chart is framed at Day 1..120. (It used to grow
+// in 15-day steps; replaced by a fixed end day, per request.)
+const TOTAL_DAYS = 120;
 
 // direction: 'up-is-good' or 'down-is-good' — drives the Higher/Lower is
 // better tag.
@@ -63,25 +60,19 @@ function fmtDate(iso) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// N itself grows in 15-day steps as the days run on (30 -> 45 -> ... -> 90
-// -> 105 -> ...), with no ceiling — see the constants above.
-function adaptiveTotalDays(rawDay) {
-  return Math.max(MIN_TOTAL_DAYS, Math.ceil(rawDay / STEP_DAYS) * STEP_DAYS);
-}
-
 // Day X of N, from today vs. the start date (Day 1). Before the start date
 // it's Day 0. Returns `total` alongside the label text so the chart's x-axis
 // (see renderMetricChart's maxDay) can stay in lockstep with this same N,
 // rather than each metric card picking its own independently.
 function computeDayInfo(startDate) {
   const start = new Date(`${startDate}T00:00:00`);
-  if (Number.isNaN(start.getTime())) return { text: '', total: MIN_TOTAL_DAYS };
+  if (Number.isNaN(start.getTime())) return { text: '', total: TOTAL_DAYS };
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffDays = Math.floor((today - start) / 86400000);
-  const rawDay = diffDays + 1;
-  const total = adaptiveTotalDays(rawDay);
-  const day = Math.max(0, rawDay);
+  const total = TOTAL_DAYS;
+  // Never reads past "Day 120 of 120" once the protocol is over.
+  const day = Math.min(total, Math.max(0, diffDays + 1));
   return { text: `Day ${day} of ${total}`, total };
 }
 
