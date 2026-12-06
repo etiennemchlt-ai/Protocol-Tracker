@@ -1,0 +1,107 @@
+{
+  "lastUpdated": "2026-12-05",
+  "categories": [
+    {
+      "name": "Personally Implemented",
+      "items": [
+        {
+          "change": "changed",
+          "text": "Dopamine Detox",
+          "status": "changed",
+          "note": "Now a time limit instead: gaming (and things like Netflix series) capped at ~4 hours a week"
+        }
+      ]
+    },
+    {
+      "name": "Foundations",
+      "items": [
+        {
+          "change": "changed",
+          "text": "Adequate Omega 3 intake",
+          "status": "changed",
+          "note": "Not sure yet. The supplement hasn't felt that useful; a balanced diet of whole foods is probably best"
+        }
+      ]
+    },
+    {
+      "name": "Training",
+      "items": [
+        {
+          "change": "changed",
+          "text": "17-minute meditation",
+          "status": "changed",
+          "note": "Cut to 5 minutes a day, for most of the benefit"
+        },
+        {
+          "change": "dropped",
+          "text": "Visual focus training",
+          "status": "dropped",
+          "note": "5 minutes of meditation already covers it"
+        }
+      ]
+    },
+    {
+      "name": "During Work Sessions",
+      "items": [
+        {
+          "change": "changed",
+          "text": "40 Hz binaural beats",
+          "status": "changed",
+          "note": "Now only when I need a little extra edge. Didn't do that much"
+        },
+        {
+          "change": "dropped",
+          "text": "45/5 rule (5 minutes of panoramic vision per 45 minutes of focused work)",
+          "status": "dropped",
+          "note": "Breaks reset the effort. Replaced by one long block with no breaks"
+        },
+        {
+          "change": "dropped",
+          "text": "Work in 90-minute ultradian cycles",
+          "status": "dropped",
+          "note": "Breaks reset the effort. Replaced by one long block with no breaks"
+        }
+      ]
+    },
+    {
+      "name": "Increasing Long-Term Motivation",
+      "items": [
+        {
+          "change": "changed",
+          "text": "Attach reward to effort",
+          "status": "changed",
+          "note": "See day 94 for more info"
+        }
+      ]
+    },
+    {
+      "name": "Alertness Levers",
+      "items": [
+        {
+          "change": "changed",
+          "text": "Caffeine",
+          "status": "changed",
+          "note": "Now only when needed, mainly in the morning after a bad night's sleep"
+        },
+        {
+          "change": "same",
+          "text": "NSDR",
+          "status": "running",
+          "note": "Only when needed, in the afternoon when tired"
+        },
+        {
+          "change": "dropped",
+          "text": "Cold exposure",
+          "status": "dropped",
+          "note": "Ended up being fluff, not that useful for focus"
+        },
+        {
+          "change": "dropped",
+          "text": "Morning exercise",
+          "status": "dropped",
+          "note": "Ended up being fluff, not that useful for focus"
+        }
+      ]
+    }
+  ]
+}

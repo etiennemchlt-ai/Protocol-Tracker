@@ -19,6 +19,7 @@ const VERSIONS = [
   { url: 'protocol-v2.json', label: 'V2', days: 'Days 30-60' },
   { url: 'protocol-v3.json', label: 'V3', days: 'Days 60-84' },
   { url: 'protocol-v4.json', label: 'V4', days: 'Days 84-90' },
+  { url: 'protocol-v5.json', label: 'V5', days: 'Days 90-120' },
 ];
 
 const KIND_LABEL = {
