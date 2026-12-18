@@ -1,6 +1,6 @@
 {
   "startDate": "2026-09-01",
-  "lastUpdated": "2026-12-11",
+  "lastUpdated": "2026-12-15",
   "entries": [
     {
       "day": 1,
@@ -701,6 +701,26 @@
       "day": 102,
       "date": "2026-12-11",
       "focusMinutes": 150
+    },
+    {
+      "day": 103,
+      "date": "2026-12-12",
+      "focusMinutes": 150
+    },
+    {
+      "day": 104,
+      "date": "2026-12-13",
+      "focusMinutes": 210
+    },
+    {
+      "day": 105,
+      "date": "2026-12-14",
+      "focusMinutes": 210
+    },
+    {
+      "day": 106,
+      "date": "2026-12-15",
+      "focusMinutes": 240
     }
   ]
 }
