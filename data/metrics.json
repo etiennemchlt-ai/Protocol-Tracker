@@ -1,6 +1,6 @@
 {
   "startDate": "2026-09-01",
-  "lastUpdated": "2026-12-15",
+  "lastUpdated": "2026-12-22",
   "entries": [
     {
       "day": 1,
@@ -721,6 +721,41 @@
       "day": 106,
       "date": "2026-12-15",
       "focusMinutes": 240
+    },
+    {
+      "day": 107,
+      "date": "2026-12-16",
+      "focusMinutes": 210
+    },
+    {
+      "day": 108,
+      "date": "2026-12-17",
+      "focusMinutes": 180
+    },
+    {
+      "day": 109,
+      "date": "2026-12-18",
+      "focusMinutes": 150
+    },
+    {
+      "day": 110,
+      "date": "2026-12-19",
+      "focusMinutes": 220
+    },
+    {
+      "day": 111,
+      "date": "2026-12-20",
+      "focusMinutes": 300
+    },
+    {
+      "day": 112,
+      "date": "2026-12-21",
+      "focusMinutes": 200
+    },
+    {
+      "day": 113,
+      "date": "2026-12-22",
+      "focusMinutes": 180
     }
   ]
 }
