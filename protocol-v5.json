@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-05",
+  "lastUpdated": "2026-12-28",
   "categories": [
     {
       "name": "Personally Implemented",
@@ -9,6 +9,12 @@
           "text": "Dopamine Detox",
           "status": "changed",
           "note": "Now a time limit instead: gaming (and things like Netflix series) capped at ~4 hours a week"
+        },
+        {
+          "change": "same",
+          "text": "Prioritize Focus",
+          "status": "running",
+          "note": "Focus first thing in the morning"
         }
       ]
     },
