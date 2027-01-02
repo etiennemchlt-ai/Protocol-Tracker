@@ -2,10 +2,6 @@
  * Dark-only palette, validated against this app's own surfaces (not the
  * generic #1a1a19 dark-mode default) via the dataviz skill's validator:
  *   node scripts/validate_palette.js "#3987e5" --mode dark --surface "#05060a"
- *   node scripts/validate_palette.js "#3987e5,#d95926,#199e70,#c98500" \
- *     --mode dark --surface "#10131d"   (--series-1..4, all pass)
- * --series-N follows the categorical ramp's fixed order — append, never
- * reassign, when a new metric is added in js/metrics.js.
  */
 :root {
   --bg-0: #05060a;
@@ -18,17 +14,12 @@
   --text-muted: #6b7182;
 
   --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #c98500;
 
   --good: #2fbf3f;
   --bad: #e5544f;
 
-  --gridline: rgba(255, 255, 255, 0.07);
-
   /* Category colors for the learned-about lists — text/bullets only, so
-     lighter tints than the chart series to stay readable on the surface. */
+     lighter tints to stay readable on the surface. */
   --cat-1: #6ea8f0;
   --cat-2: #ef8a5c;
   --cat-3: #4fc49a;
@@ -56,7 +47,7 @@ body {
 }
 
 #page {
-  max-width: 1340px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 0 24px 80px;
 }
@@ -139,8 +130,8 @@ body {
    ================================================================== */
 
 #versions-column {
-  flex: 0 0 400px;
-  width: 400px;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -198,7 +189,7 @@ details[open] > .version-summary::before {
 /* ==================================================================
    Protocol column — the Sleep and Learning learned-about dropdowns, at
    this column's fixed width (see .secondary-panel below). Sits to the
-   right of the metrics, at the same top height.
+   right of the protocol map, at the same top height.
    ================================================================== */
 
 #protocol-column {
@@ -259,7 +250,7 @@ details[open] > .version-summary::before {
 }
 
 /* ==================================================================
-   Shell — protocol sidebar on the left, 30-day metrics filling the rest.
+   Shell — protocol map on the left, learned-about lists on the right.
    ================================================================== */
 
 #shell {
@@ -525,226 +516,7 @@ details[open] > .version-summary::before {
   border-radius: 16px;
 }
 
-/* ==================================================================
-   30-day metrics area — fills the shell to the right of the protocol
-   sidebar. See js/metrics.js and js/chart.js.
-   ================================================================== */
-
-#metrics-area {
-  flex: 1;
-  min-width: 0;
-}
-
-.metrics-header {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.metrics-title {
-  margin: 0 0 4px;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.metrics-updated {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.day-indicator {
-  flex-shrink: 0;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 6px 14px;
-}
-
-.metric-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 560px;
-}
-
-/* ---------- card ---------- */
-
-.metric-card {
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px 20px 16px;
-}
-
-.metric-card-title {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.metric-card-link {
-  margin-left: 8px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-  text-decoration: none;
-}
-
-.metric-card-link:hover {
-  color: var(--text-primary);
-  text-decoration: underline;
-}
-
-.metric-card-subtitle {
-  margin: 0 0 14px;
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.metric-card-status {
-  margin: 0 0 2px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.metric-block + .metric-block {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-.metric-block-label {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.metric-block-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.metric-current {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.metric-current-value {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-
-
-.metric-direction-tag {
-  flex-shrink: 0;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 3px 9px;
-  white-space: nowrap;
-  margin-top: 2px;
-}
-
-/* ---------- chart ---------- */
-
-.metric-chart-wrap {
-  position: relative;
-}
-
-.chart-svg {
-  width: 100%;
-  height: 160px;
-  display: block;
-  overflow: visible;
-}
-
-.chart-empty {
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  font-size: 13px;
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-}
-
-.chart-axis-label {
-  font-size: 9.5px;
-}
-
-.chart-end-label {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.chart-divider-label {
-  font-size: 7.5px;
-  letter-spacing: 0.01em;
-}
-
-.chart-tooltip {
-  position: absolute;
-  transform: translate(-50%, -130%);
-  background: rgba(10, 12, 20, 0.92);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  white-space: nowrap;
-  z-index: 2;
-}
-
-.chart-tooltip.visible {
-  opacity: 1;
-}
-
-.chart-tooltip-value {
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.chart-tooltip-date {
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-
-@media (max-width: 1180px) {
-  #shell {
-    flex-wrap: wrap;
-  }
-
-  #versions-column {
-    flex: 1 1 100%;
-    width: 100%;
-  }
-}
-
-@media (max-width: 780px) {
+@media (max-width: 860px) {
   #shell {
     flex-direction: column;
   }
@@ -771,11 +543,6 @@ details[open] > .version-summary::before {
 
   #unlock-area {
     margin-left: 0;
-  }
-
-  .metric-block-head {
-    flex-direction: column;
-    gap: 8px;
   }
 
   .protocol-item-line {
@@ -814,7 +581,6 @@ details[open] > .version-summary::before {
 
 .pmap {
   width: 100%;
-  max-width: 560px;
   border-collapse: collapse;
   table-layout: fixed;
 }
